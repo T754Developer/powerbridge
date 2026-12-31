@@ -1,4 +1,4 @@
-# Power Bridge (0.1.0, ยังไม่เคยคอมไพล์หรือทดสอบ)
+# Power Bridge (0.1.0)
 
 แปลงไฟ Create: Electro Energetics (DC / 3 เฟส) เป็น DC ของ Create: Power Grid
 สำหรับ Minecraft 1.21.1 NeoForge
