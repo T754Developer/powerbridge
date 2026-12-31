@@ -2,9 +2,11 @@ package com.powerbridge;
 
 import com.george_vi.electroenergetics.CEERegistries;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -40,6 +42,8 @@ public class PowerBridge {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister<SimulatedDeviceType<?>> DEVICES =
             DeferredRegister.create(CEERegistries.SIMULATED_DEVICE_TYPE, ID);
 
@@ -50,6 +54,16 @@ public class PowerBridge {
 
     public static final DeferredItem<BlockItem> DC_ITEM = ITEMS.registerSimpleBlockItem(DC_BRIDGE);
     public static final DeferredItem<BlockItem> THREE_PHASE_ITEM = ITEMS.registerSimpleBlockItem(THREE_PHASE_BRIDGE);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> POWERBRIDGE_TAB =
+            CREATIVE_TABS.register("main", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.powerbridge"))
+                    .icon(() -> DC_ITEM.get().getDefaultInstance())
+                    .displayItems((parameters, output) -> {
+                        output.accept(DC_ITEM.get());
+                        output.accept(THREE_PHASE_ITEM.get());
+                    })
+                    .build());
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BridgeBlockEntity>> BRIDGE_BE =
             BLOCK_ENTITIES.register("bridge", () -> BlockEntityType.Builder
@@ -70,6 +84,7 @@ public class PowerBridge {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
+        CREATIVE_TABS.register(bus);
         DEVICES.register(bus);
         container.registerConfig(ModConfig.Type.SERVER, CONFIG);
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {

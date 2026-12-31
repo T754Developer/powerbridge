@@ -1,7 +1,8 @@
 {
+  "itemGroup.powerbridge": "Power Bridge",
   "block.powerbridge.dc_bridge": "ตัวแปลงไฟ DC",
   "block.powerbridge.three_phase_bridge": "ตัวแปลงไฟ 3 เฟส",
   "powerbridge.output_voltage": "แรงดันขาออก",
-  "powerbridge.input": "ไฟเข้า: %s W",
-  "powerbridge.output": "ไฟออก: %s W"
+  "powerbridge.input": "ขาเข้า: %s V · %s W · %s A",
+  "powerbridge.output": "ขาออก: %s V · %s W · %s A"
 }

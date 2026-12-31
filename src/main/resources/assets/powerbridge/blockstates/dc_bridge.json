@@ -1,7 +1,38 @@
 {
   "variants": {
-    "": {
+    "facing=north,mounted=false": {
       "model": "powerbridge:block/dc_bridge"
+    },
+    "facing=east,mounted=false": {
+      "model": "powerbridge:block/dc_bridge",
+      "y": 90
+    },
+    "facing=south,mounted=false": {
+      "model": "powerbridge:block/dc_bridge",
+      "y": 180
+    },
+    "facing=west,mounted=false": {
+      "model": "powerbridge:block/dc_bridge",
+      "y": 270
+    },
+    "facing=north,mounted=true": {
+      "model": "powerbridge:block/dc_bridge",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,mounted=true": {
+      "model": "powerbridge:block/dc_bridge",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,mounted=true": {
+      "model": "powerbridge:block/dc_bridge",
+      "x": 90
+    },
+    "facing=west,mounted=true": {
+      "model": "powerbridge:block/dc_bridge",
+      "x": 90,
+      "y": 270
     }
   }
 }

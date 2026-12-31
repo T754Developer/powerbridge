@@ -17,6 +17,8 @@ public class BridgeDevice extends SimpleElectricalDevice {
 
     private double stored;
     private double inputPower;
+    private double inputVoltage;
+    private double inputCurrent;
     private double resistance = OPEN;
     private double appliedResistance = OPEN;
     private boolean enabled = true;
@@ -47,6 +49,11 @@ public class BridgeDevice extends SimpleElectricalDevice {
             sumSquares += results.getVoltageAtSqr(pos, pair[0], pair[1]);
 
         inputPower = appliedResistance >= OPEN ? 0 : sumSquares / appliedResistance;
+        // For three-phase input, report average line voltage and equivalent balanced line current.
+        inputVoltage = Math.sqrt(sumSquares / pairs.length);
+        inputCurrent = inputVoltage > 1e-6
+                ? inputPower / (inputVoltage * Math.sqrt(pairs.length))
+                : 0;
         double max = PowerBridge.MAX_POWER.get();
         double capacity = max * 2;
         stored = Math.min(capacity, stored + inputPower);
@@ -65,6 +72,14 @@ public class BridgeDevice extends SimpleElectricalDevice {
 
     public double inputPower() {
         return inputPower;
+    }
+
+    public double inputVoltage() {
+        return inputVoltage;
+    }
+
+    public double inputCurrent() {
+        return inputCurrent;
     }
 
     public void take(double energy) {

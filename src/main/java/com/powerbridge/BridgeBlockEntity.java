@@ -19,6 +19,7 @@ import org.patryk3211.powergrid.electricity.base.ElectricBlockEntity;
 import org.patryk3211.powergrid.electricity.sim.node.ProvidedVoltageSourceCoupling;
 
 import java.util.List;
+import java.util.Locale;
 
 /** Power Grid side: a voltage source limited by the energy in the Electro Energetics buffer. */
 public class BridgeBlockEntity extends ElectricBlockEntity implements IHaveGoggleInformation {
@@ -27,7 +28,11 @@ public class BridgeBlockEntity extends ElectricBlockEntity implements IHaveGoggl
     private float sourceVoltage;
     private float sourceResistance = 1000;
     private float inputPower;
+    private float inputVoltage;
+    private float inputCurrent;
     private float outputPower;
+    private float outputVoltage;
+    private float outputCurrent;
 
     public BridgeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -67,6 +72,8 @@ public class BridgeBlockEntity extends ElectricBlockEntity implements IHaveGoggl
         double current = output.getCurrent();
         double delivered = Math.max(0,
                 -current * output.getVoltage() - current * current * output.getResistance());
+        double deliveredCurrent = Math.max(0, -current);
+        double deliveredVoltage = deliveredCurrent > 1e-6 ? delivered / deliveredCurrent : sourceVoltage;
         double efficiency = PowerBridge.EFFICIENCY.get();
         device.take(delivered / efficiency);
 
@@ -82,30 +89,48 @@ public class BridgeBlockEntity extends ElectricBlockEntity implements IHaveGoggl
 
         if (level.getGameTime() % 10 == 0) {
             inputPower = (float) device.inputPower();
+            inputVoltage = (float) device.inputVoltage();
+            inputCurrent = (float) device.inputCurrent();
             outputPower = (float) delivered;
+            outputVoltage = (float) deliveredVoltage;
+            outputCurrent = (float) deliveredCurrent;
             sendData();
         }
     }
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        tooltip.add(Component.translatable("powerbridge.input", Math.round(inputPower)));
-        tooltip.add(Component.translatable("powerbridge.output", Math.round(outputPower)));
+        tooltip.add(Component.translatable("powerbridge.input",
+                format(inputVoltage), Math.round(inputPower), format(inputCurrent)));
+        tooltip.add(Component.translatable("powerbridge.output",
+                format(outputVoltage), Math.round(outputPower), format(outputCurrent)));
         return true;
+    }
+
+    private static String format(float value) {
+        return String.format(Locale.ROOT, "%.1f", value);
     }
 
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         tag.putFloat("InputPower", inputPower);
+        tag.putFloat("InputVoltage", inputVoltage);
+        tag.putFloat("InputCurrent", inputCurrent);
         tag.putFloat("OutputPower", outputPower);
+        tag.putFloat("OutputVoltage", outputVoltage);
+        tag.putFloat("OutputCurrent", outputCurrent);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         inputPower = tag.getFloat("InputPower");
+        inputVoltage = tag.getFloat("InputVoltage");
+        inputCurrent = tag.getFloat("InputCurrent");
         outputPower = tag.getFloat("OutputPower");
+        outputVoltage = tag.getFloat("OutputVoltage");
+        outputCurrent = tag.getFloat("OutputCurrent");
     }
 
     private static class SideSlot extends ValueBoxTransform.Sided {
