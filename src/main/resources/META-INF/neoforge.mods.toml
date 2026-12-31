@@ -1,0 +1,37 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "powerbridge"
+version = "0.1.0"
+displayName = "Power Bridge"
+description = "Feeds Create Power Grid from Create Electro Energetics."
+
+[[dependencies.powerbridge]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.174,)"
+
+[[dependencies.powerbridge]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+
+[[dependencies.powerbridge]]
+modId = "create"
+type = "required"
+versionRange = "[6.0.9,6.1.0)"
+ordering = "AFTER"
+
+[[dependencies.powerbridge]]
+modId = "electroenergetics"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+
+[[dependencies.powerbridge]]
+modId = "powergrid"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"

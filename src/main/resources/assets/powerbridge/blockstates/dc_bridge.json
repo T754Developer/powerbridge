@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "powerbridge:block/dc_bridge"
+    }
+  }
+}

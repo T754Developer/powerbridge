@@ -1,0 +1,7 @@
+{
+  "block.powerbridge.dc_bridge": "DC Switching Bridge",
+  "block.powerbridge.three_phase_bridge": "3-Phase Switching Bridge",
+  "powerbridge.output_voltage": "Output voltage",
+  "powerbridge.input": "Input: %s W",
+  "powerbridge.output": "Output: %s W"
+}

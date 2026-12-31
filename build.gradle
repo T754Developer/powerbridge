@@ -1,0 +1,72 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.89'
+}
+
+version = mod_version
+group = 'com.powerbridge'
+base.archivesName = 'powerbridge'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods {
+        powerbridge { sourceSet(sourceSets.main) }
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.createmod.net' }
+    maven { url = 'https://api.modrinth.com/maven' }
+}
+
+dependencies {
+    implementation("maven.modrinth:create:UjX6dr61") { transitive = false }
+    implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
+    runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
+    implementation("maven.modrinth:create-electro-energetics:BY2BpwBL") { transitive = false }
+    implementation("maven.modrinth:power-grid:jCkPHjmP") { transitive = false }
+    implementation("maven.modrinth:architectury-api:xGfBrBzj") { transitive = false }
+}
+
+def modrinthDependencyHashes = [
+    'maven.modrinth:create:UjX6dr61': '11cc8fc049d2f67f6548c7abfada6b82a3adb5c7ca410a742de04bbca76e03862c518721b88d806f6e6d768a4d68531fdb903a85859b25d1484d550cc7bafd4b',
+    'maven.modrinth:create-electro-energetics:BY2BpwBL': '26fe4cf86226d1a1c7bfc29c99da4ed98febd2289c40661c2d771ecbbcaf49e08d21c0075fc8d60e9f398cf4e948f3e00f4caa2052e4a29eda408497d59590dd',
+    'maven.modrinth:power-grid:jCkPHjmP': '60307e23a27526d22bf753d387edef5a2f2a063a04a47b69e98b7f71bbad32fdf17e05f9838008e47a5999a60e5e77a91f0695215d0ab57694f0034fde9873ca',
+    'maven.modrinth:architectury-api:xGfBrBzj': '286127f99708d1e2723e1dcc9104ebcab258f04db92040fc2394e5b7faf36d731ef3b84e592d94ec0d0f7f899eca84f806b1e012223da4894d4d8af5030ffe0f',
+]
+
+def verifyModrinthDependencyHashes = tasks.register('verifyModrinthDependencyHashes') {
+    doLast {
+        def verifiedCoordinates = [] as Set
+        configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts.each { artifact ->
+            def id = artifact.moduleVersion.id
+            def coordinate = "${id.group}:${id.name}:${id.version}"
+            def expectedSha512 = modrinthDependencyHashes[coordinate]
+            if (expectedSha512 != null) {
+                def actualSha512 = java.util.HexFormat.of().formatHex(
+                    java.security.MessageDigest.getInstance('SHA-512').digest(artifact.file.bytes)
+                )
+                if (actualSha512 != expectedSha512) {
+                    throw new GradleException("SHA-512 verification failed for ${coordinate}")
+                }
+                verifiedCoordinates.add(coordinate)
+            }
+        }
+
+        def missingCoordinates = modrinthDependencyHashes.keySet() - verifiedCoordinates
+        if (!missingCoordinates.isEmpty()) {
+            throw new GradleException("Could not verify Modrinth dependencies: ${missingCoordinates.join(', ')}")
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    dependsOn verifyModrinthDependencyHashes
+}
