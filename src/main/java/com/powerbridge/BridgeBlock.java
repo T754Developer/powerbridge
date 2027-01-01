@@ -29,22 +29,22 @@ import org.patryk3211.powergrid.electricity.base.TerminalBoundingBox;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** The Electro Energetics nodes are opposite the Power Grid terminals (+ west, - east). */
+/** The Electro Energetics input nodes are opposite the Power Grid output terminals. */
 public class BridgeBlock extends SimpleElectricalDeviceBlock<BridgeDevice> implements IElectric, IBE<BridgeBlockEntity> {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty MOUNTED = BooleanProperty.create("mounted");
     private static final VoxelShape SHAPE = Shapes.or(
-            box(0, 0, 0, 16, 9, 16),
-            box(5, 9, 2, 11, 11, 7),
-            box(2, 9, 11, 5, 11, 14),
-            box(11, 9, 11, 14, 11, 14));
+            box(1, 1, 2, 15, 4, 14),
+            box(2, 4, 3, 14, 5, 13),
+            box(2, 4, 2, 5, 6, 5),
+            box(11, 4, 2, 14, 6, 5));
 
     private static final Component[] TERMINAL_LABELS = {
             Component.literal("+"), Component.literal("-")
     };
     private static final int[][] TERMINAL_BOUNDS = {
-            {2, 8, 11, 5, 11, 14},
-            {11, 8, 11, 14, 11, 14}
+            {2, 4, 2, 5, 6, 5},
+            {11, 4, 2, 14, 6, 5}
     };
 
     public final boolean threePhase;
@@ -92,7 +92,7 @@ public class BridgeBlock extends SimpleElectricalDeviceBlock<BridgeDevice> imple
         double[] x = threePhase ? new double[]{3, 8, 13} : new double[]{3, 13};
         if (id < 0 || id >= x.length)
             return null;
-        Vec3 local = orient(state, x[id], 10, 3);
+        Vec3 local = orient(state, x[id], 5, 13);
         return new Vec3(pos.getX() + local.x / 16, pos.getY() + local.y / 16, pos.getZ() + local.z / 16);
     }
 
@@ -118,8 +118,12 @@ public class BridgeBlock extends SimpleElectricalDeviceBlock<BridgeDevice> imple
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        VoxelShape shape = SHAPE;
+        double[] inputX = threePhase ? new double[]{3, 8, 13} : new double[]{3, 13};
+        for (double x : inputX)
+            shape = Shapes.or(shape, box(x - 1, 4, 12, x + 1, 6, 14));
         VoxelShape oriented = Shapes.empty();
-        for (AABB box : SHAPE.toAabbs()) {
+        for (AABB box : shape.toAabbs()) {
             double[] bounds = orientBounds(state, new int[]{
                     (int) (box.minX * 16), (int) (box.minY * 16), (int) (box.minZ * 16),
                     (int) (box.maxX * 16), (int) (box.maxY * 16), (int) (box.maxZ * 16)
